@@ -1,0 +1,125 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace WpfApp1
+{
+    public class Obstacle
+    {
+        private Rectangle rect;
+        private Ellipse center;
+
+        private double m = 10;
+        private double width = 150;
+        private double height = 200;
+
+        private double massCenterX;
+        private double massCenterY;
+
+        private double vx, vy;
+        private double ax, ay;
+
+        private double angle;
+        private double omega;
+        private double alpha;
+
+        private double I;
+        private double mainForceX;
+        private double mainForceY;
+        private double mainMoment;
+
+        private List<Force> forces;
+
+        private double dt;
+
+        public Obstacle(Canvas canvas, double dt, double width, double height, List<Force> forces,
+                        double massCenterX, double massCenterY)
+        {
+            this.dt = dt;
+            this.width = width;
+            this.height = height;
+            this.forces = forces;
+            this.massCenterX = massCenterX;
+            this.massCenterY = massCenterY; 
+
+            I = m * (width * width + height * height) / 12;
+
+            
+
+            rect = new Rectangle
+            {
+                Width = width,
+                Height = height,
+                Fill = Brushes.Red
+            };
+
+            center = new Ellipse
+            {
+                Width = 8,
+                Height = 8,
+                Fill = Brushes.Yellow
+            };
+
+            canvas.Children.Add(rect);
+            canvas.Children.Add(center);
+        }
+
+        public void Update()
+        {
+            UpdatePhysics();
+            Draw();
+        }
+
+        private void UpdatePhysics()
+        {
+            mainForceX = 0;
+            mainForceY = 0;
+            mainMoment = 0;
+
+            foreach (var f in forces)
+            {
+                double rx = f.pointX - massCenterX;
+                double ry = f.pointY - massCenterY;
+
+                double moment = rx * f.forceY - ry * f.forceX;
+
+                mainForceX += f.forceX;
+                mainForceY += f.forceY;
+                mainMoment += moment;
+            }
+
+            ax = mainForceX / m;
+            ay = mainForceY / m;
+            alpha = mainMoment / I;
+
+            vx += ax * dt;
+            vy += ay * dt;
+            omega += alpha * dt;
+
+            massCenterX += vx * dt;
+            massCenterY += vy * dt;
+
+            angle += omega * dt;
+        }
+
+        private void Draw()
+        {
+            double left = massCenterX - width / 2;
+            double top = massCenterY - height / 2;
+
+            Canvas.SetLeft(rect, left);
+            Canvas.SetTop(rect, top);
+
+            Canvas.SetLeft(center, massCenterX - 4);
+            Canvas.SetTop(center, massCenterY - 4);
+
+            rect.RenderTransform = new RotateTransform(
+                angle * 180 / Math.PI,
+                width / 2,
+                height / 2
+            );
+        }
+    }
+}

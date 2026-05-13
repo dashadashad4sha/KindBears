@@ -61,17 +61,11 @@ namespace WpfApp1
             canvas = new Canvas();
             Content = canvas;
 
-            List<Force> forces = new List<Force>
-            {
-                new Force { pointX = 220, pointY = 320, forceX = 0, forceY = -10 },
-                new Force { pointX = 320, pointY = 200, forceX = 5, forceY = 0 },
-                new Force { pointX = 270, pointY = 150, forceX = -3, forceY = 7 }
-            };
+            List<Force> forces = new List<Force>{};
 
             obstacles = new List<Obstacle>
             {
-                new Obstacle(canvas, dt, 150, 200, forces, 500, 300),
-                new Obstacle(canvas, dt, 70, 300, forces, 400, 200)
+                new Obstacle(canvas, dt, 150, 200, forces, 500, 300)
             };
 
             Line ground = new Line
@@ -153,7 +147,11 @@ namespace WpfApp1
 
 
             foreach (var ob in obstacles)
+            {
                 ob.Update();
+                ob.Collision(canvas, ball);
+            }
+            
 
             OutOfBoards();
 

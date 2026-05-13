@@ -7,10 +7,10 @@ namespace WpfApp1
 {
     public class Ball
     {
-        private Ellipse ellipse;
+        public Ellipse ellipse;
 
-        private double vx;
-        private double vy;
+        public double vx;
+        public double vy;
 
         public double x_pos;
         public double y_pos;
@@ -20,7 +20,7 @@ namespace WpfApp1
 
         private double v0;
         private double angle;
-        private double mass;
+        public double mass;
         private double k;
 
         private double dt;

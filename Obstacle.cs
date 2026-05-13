@@ -34,6 +34,9 @@ namespace WpfApp1
 
         private double dt;
 
+        private bool was_collision = false;
+        private double hit_impulse = 0.2;
+
         public Obstacle(Canvas canvas, double dt, double width, double height, List<Force> forces,
                         double massCenterX, double massCenterY)
         {
@@ -70,6 +73,30 @@ namespace WpfApp1
         {
             UpdatePhysics();
             Draw();
+        }
+
+        public void Collision(Canvas canvas, Ball ball)
+        {
+            if (!was_collision)
+            {
+                System.Windows.Rect ball_rect = VisualTreeHelper.GetDescendantBounds(ball.ellipse);
+                System.Windows.Rect obstacle_rect = VisualTreeHelper.GetDescendantBounds(rect);
+
+                ball_rect = ball.ellipse.TransformToAncestor(canvas).TransformBounds(ball_rect);
+                obstacle_rect = rect.TransformToAncestor(canvas).TransformBounds(obstacle_rect);
+
+                if (ball_rect.IntersectsWith(obstacle_rect))
+                {
+                    Falling(ball);
+                    was_collision = true;
+                }
+            }
+        }
+
+        public void Falling(Ball ball)
+        {
+            Force hit_forse = new Force( massCenterX - width / 2, ball.y_pos, ball.mass * hit_impulse * ball.vx, ball.mass * hit_impulse * ball.vy );
+            forces.Add(hit_forse);
         }
 
         private void UpdatePhysics()

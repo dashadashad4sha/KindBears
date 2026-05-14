@@ -61,7 +61,10 @@ namespace WpfApp1
             canvas = new Canvas();
             Content = canvas;
 
-            List<Force> forces = new List<Force>{};
+            List<Force> forces = new List<Force>
+            {
+                new Force(500, 300, 0, 100)
+            };
 
             obstacles = new List<Obstacle>
             {
@@ -94,6 +97,11 @@ namespace WpfApp1
             time = 0;
             time_tracker = 0;
             rad = angle * Math.PI / 180;
+            foreach (var ob in obstacles)
+            {
+                ob.was_collision = false;
+                ob.ground_collision = 0;
+            }
 
             ball = new Ball(canvas, v0, angle, mass, k, dt);
 
@@ -150,6 +158,7 @@ namespace WpfApp1
             {
                 ob.Update();
                 ob.Collision(canvas, ball);
+                ob.GroundCollision(canvas);
             }
             
 
